@@ -41,11 +41,17 @@ typedef struct {		/* type of a control area */
 	unsigned char res_cookie[8];	/* NOT '\0' terminated! */
 } resource_t;
 
+typedef struct {
+	res_length_t res_skip_delta;
+	unsigned char res_skip_sign[12];
+} resource_skip_t;
+
 #include "algndflt.h"
 
 typedef int (*res_callbackp_t)(res_majorid_t, res_minorid_t
  , unsigned long, int, void * const);
 
+#define RES_SKIP_SIGN "FREECOM_SKIP"
 #define RES_COOKIE "FREECOM "
 
 

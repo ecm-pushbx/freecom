@@ -115,6 +115,8 @@ int enumFileResources(const char *const fnam
 	, res_callbackp_t fct
 	, void * const arg)
 {	resource_t res;
+	resource_skip_t resskip;
+	unsigned first;
 	unsigned long pos;
 	int rc;
 	int fd;
@@ -140,21 +142,54 @@ int enumFileResources(const char *const fnam
 			the var #("pos#(" is used to indicate the absolute position
 			within the file as relative positioning is failing under
 			NTFSdos {Tom Ehlert} */
-	} else if((pos = filelength(fd)) != (unsigned long)-1L)
+	} else if((pos = filelength(fd)) != (unsigned long)-1L) {
+	  first = 1;
    	  while (1) {
+		unsigned long lastread;
+		unsigned didread = 0;
 		if(pos <= sizeof(res)				/* file corruption */
 		 		/* read and verify the resource ID block */
-		 || lseek(fd, pos -= sizeof(res), SEEK_SET) < 0		/* seek error */
-	     || dos_read(fd, &res, sizeof(res)) != sizeof(res)		/* read error */
+		 || lseek(fd, lastread = (pos -= sizeof(res)), SEEK_SET) < 0
+				/* seek error */
+	     || dos_read((didread = 1, fd), &res, sizeof(res)) != sizeof(res)		/* read error */
 		 					/* file corruption as magic string is missing */
 		 || memcmp(res.res_cookie, RES_COOKIE, sizeof(res.res_cookie)) != 0
 		 		/* file corruption: not that many bytes left in file */
 		 || pos < res.res_length
 		 		/* failed to position to data block in the file */
 		 || lseek(fd, pos -= res.res_length, SEEK_SET) < 0
-		)
-		 	break;
-		 
+		) {
+		  if (first) {
+		    unsigned long choices, seek, ii, found;
+		    seek = filelength(fd);
+		    if (seek < 16) break;
+		    if (seek > 8192) {
+		      choices = 8192 >> 4;
+		    } else {
+		      choices = seek >> 4;
+		    }
+		    for (ii = 0, found = 0; ii < choices; ++ii) {
+		      if (lseek(fd, ii << 4, SEEK_SET) < 0) break;
+		      if (dos_read(fd, &resskip, sizeof(resskip))
+		        != sizeof(resskip)) break;
+		      if (memcmp(resskip.res_skip_sign, RES_SKIP_SIGN,
+		        sizeof(resskip.res_skip_sign)) != 0) continue;
+		      found = 1;
+		      break;
+		    }
+		    if (!found) break;
+		    pos = (ii << 4) + resskip.res_skip_delta;
+		    first = 0;
+		    continue;
+		  }
+		  if (! didread) break;
+		  memcpy(&resskip, &res, sizeof(resskip));
+		  if (memcmp(resskip.res_skip_sign, RES_SKIP_SIGN,
+		    sizeof(resskip.res_skip_sign)) != 0) break;
+		  pos = lastread + resskip.res_skip_delta;
+		  continue;
+		}
+		 first = 0;
 		 if (res.res_majorID == id || id == RES_ID_ANY)
 		 	if ((rc = fct(res.res_majorID
 				 , res.res_minorID
@@ -162,7 +197,8 @@ int enumFileResources(const char *const fnam
 				 , fd
 				 , arg)) != 0)
 		    break;
-	}  
+	  }
+	}
 
 	dos_close(fd);
 	return rc;
