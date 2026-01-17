@@ -260,8 +260,8 @@ unsigned msgSegment(void)              /* load messages into memory */
 					}
 					if(0 == grabComFilename(1, (char far*)buf)) {
 							/* Try to set the valid %COMSPEC% */
-						if(!inInit && chgEnv("COMSPEC", ComPath))
-							chgEnv("COMSPEC", 0);	/* Zap the old one */
+						if(!inInit && chgEnv("FREECOMFILE", ComPath))
+							chgEnv("FREECOMFILE", 0);	/* Zap the old one */
 					}
 					free(buf);
 				}

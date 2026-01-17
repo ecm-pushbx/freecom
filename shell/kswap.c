@@ -147,7 +147,7 @@ unsigned kswapMkStruc(const char * const prg, const char * const cmdline)
     /* COMSPEC is the central and traditionally the only place of the name of
         the shell */
     if(isSwapFile
-     || (shellname = env_findVar(segm, "COMSPEC") + 8) == (unsigned)-1 + 8) {
+     || (shellname = env_findVar(segm, "FREECOMFILE") + 8) == (unsigned)-1 + 8) {
         char *p = comResFile();
         ctxtSet(CTXT_TAG_SWAPINFO, CTXT_SWAPINFO_SHELLNAME, p);
         free(p);

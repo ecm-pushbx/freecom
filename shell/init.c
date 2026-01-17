@@ -485,13 +485,22 @@ int initialize(void)
 
   /* Otherwise the path is placed into the environment */
     /* Set the COMSPEC variable. */
-  if(chgEnv("COMSPEC", ComPath)) {		/* keep it silent */
+  if(chgEnv("FREECOMFILE", ComPath)) {		/* keep it silent */
     /* Failed to add this variable, the most likely problem should be that
       the environment is too small --> it is increased and the
       operation is redone */
-    env_resize(0, strlen(ComPath) + 10);
-    if(chgEnv("COMSPEC", ComPath))
-    	chgEnv("COMSPEC",  NULL);	/* Cannot set -> zap an old one */
+    env_resize(0, strlen(ComPath) + 14);
+    if(chgEnv("FREECOMFILE", ComPath))
+	chgEnv("FREECOMFILE",  NULL);	/* Cannot set -> zap an old one */
+  }
+  {
+    word segm;
+    segm = env_dfltSeg? env_dfltSeg : env_glbSeg; /* get env segment */
+    if (env_findVar(segm, "COMSPEC") == -1) {
+      if(chgEnv("COMSPEC", ComPath)) {
+	chgEnv("COMSPEC",  NULL);
+      }
+    }
   }
   	inInit = 0;
 #ifdef DEBUG
