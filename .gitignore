@@ -4,11 +4,15 @@
 *.icd
 *.lib
 *.lst
+*.rel
+*.tls
 *.map
 *.o
 *.obj
 *.rsp
 *.tmp
+*.swp
+mak.sh
 
 # CI build
 /_downloads/**
