@@ -40,9 +40,9 @@ else ifeq ($(COMPACT_MODEL),1)
 else
 .c.obj:
 	$(CC) -c $< @$(CFG) -o $@ -Wa,-a=$*.lst \
-	-Wa,--listing-cont-lines=9999 -Wa,--listing-rhs-width=9999 \
-	-Wa,--listing-lhs-width=2 -Wa,-ag
-	objdump --reloc $*.obj > $*.rel || true
+	-Wa,--listing-cont-lines=9999 -Wa,--listing-rhs-width=100 \
+	-Wa,--listing-lhs-width=2 -Wa,-ag -g
+	ia16-elf-objdump --reloc $*.obj > $*.rel
 
 .c.exe .obj.exe:
 	$(CL) $< @$(CFG) $(LIBS) $(LIBC) -o $@
